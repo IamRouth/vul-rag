@@ -44,6 +44,22 @@ class OpenaiClient:
             **model_settings
         )
         return response.choices[0].message.content
+
+class KrutrimClient:
+    def __init__(self,model_name):
+        self.model_name = model_name
+        self.client = openai.OpenAI(
+            base_url="https://cloud.olakrutrim.com/v1",
+            api_key=os.environ.get("KRUTRIM_API_KEY")
+        )
+
+    def generate_text(self, prompt,model_settings={}):
+        response = self.client.chat.completions.create(
+            model=self.model_name,
+            messages = prompt,
+            **model_settings
+        )
+        return response.choices[0].message.content
     
 class QwenClient:
     def __init__(self,model_name):
@@ -94,6 +110,8 @@ def get_llm_client(llm_name):
         return QwenClient(llm_name)
     elif 'claude' in llm_name:
         return ClaudeClient(llm_name)
+    elif 'krutrim' in llm_name:
+        return KrutrimClient(llm_name)
     elif 'openai' in llm_name or "gpt" in llm_name or "o1" in llm_name or "o3" in llm_name:
         if 'openai' in llm_name:
             llm_name = llm_name.replace("openai-","")
